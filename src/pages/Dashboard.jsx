@@ -30,10 +30,10 @@ export default function Dashboard() {
 
   const m = d.mis;
   const p = (k) => (prev ? prev[k] : null);
+  const counts = d.exceptions.by_type;
   const excAll = d.exception_list.filter((e) => !excType || e.exception_type === excType);
   const excTotal = excType ? (counts[excType] ?? 0) : d.exceptions.total;
   const excRows = excAll.slice(0, DASH_ROWS);
-  const counts = d.exceptions.by_type;
 
   return (
     <div className={q.loading ? 'opacity-70 transition-opacity' : ''}>
