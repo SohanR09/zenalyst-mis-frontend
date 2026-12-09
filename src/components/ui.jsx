@@ -1,4 +1,4 @@
-import { AlertTriangle, ChevronLeft, ChevronRight, Inbox, Loader2, RotateCw } from 'lucide-react';
+import { AlertTriangle, ArrowRight, Check, ChevronLeft, ChevronRight, Download, FileJson, FileSpreadsheet, Inbox, Loader2, MousePointerClick, RotateCw, X } from 'lucide-react';
 import { useAppState } from '../lib/state.jsx';
 import { int } from '../lib/format.js';
 
@@ -201,3 +201,80 @@ export function Card({ title, subtitle, actions, children, className = '', bodyC
     </section>
   );
 }
+
+/**
+ * A download link that looks like one: file icon, file name, what it contains, and a download arrow.
+ * The browser saves the file (the API sends it as an attachment).
+ */
+export function DownloadButton({ href, file, caption, compact = false }) {
+  const Icon = file.endsWith('.json') ? FileJson : FileSpreadsheet;
+  if (compact) {
+    return (
+      <a className="btn" href={href} download title={`Download ${file}`}>
+        <Download className="h-4 w-4" aria-hidden="true" />
+        <span>Download {file}</span>
+      </a>
+    );
+  }
+  return (
+    <a href={href} download title={`Download ${file}`}
+      className="group flex min-w-0 items-center gap-3 rounded-lg border border-slate-200 bg-white px-3 py-2.5 hover:border-brand hover:bg-brand-soft/40">
+      <span className="flex h-9 w-9 flex-none items-center justify-center rounded-md bg-slate-100 text-slate-600 group-hover:bg-white group-hover:text-brand-dark">
+        <Icon className="h-5 w-5" aria-hidden="true" />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block truncate font-mono text-[13px] font-medium text-ink">{file}</span>
+        {caption && <span className="block truncate text-xs text-slate-500">{caption}</span>}
+      </span>
+      <span className="inline-flex flex-none items-center gap-1 rounded-md bg-ink px-2 py-1 text-xs font-medium text-white group-hover:bg-brand-dark">
+        <Download className="h-3.5 w-3.5" aria-hidden="true" />Download
+      </span>
+    </a>
+  );
+}
+
+/** A small "how to use this" line above interactive elements. */
+export function Hint({ children, icon: Icon = MousePointerClick }) {
+  return (
+    <p className="mb-2 flex items-center gap-1.5 text-[13px] text-slate-600">
+      <Icon className="h-4 w-4 flex-none text-sap" aria-hidden="true" />{children}
+    </p>
+  );
+}
+
+/**
+ * A summary card that is also a filter. It says so in its footer ("Show only these"),
+ * lifts on hover, and when active shows a dark outline and "Showing only these · click to clear".
+ */
+export function FilterCard({ active, onClick, badge, count, description, sub, disabledHint = 'None in this period' }) {
+  const none = !count;
+  return (
+    <button type="button" onClick={onClick} aria-pressed={active}
+      className={`group card flex h-full flex-col p-4 text-left transition hover:-translate-y-0.5 hover:border-slate-400 hover:shadow-md focus-visible:ring-2 focus-visible:ring-ink ${active ? 'border-ink bg-slate-50 shadow-md ring-2 ring-ink' : ''}`}>
+      <div className="flex items-center justify-between gap-2">{badge}<span className="font-display text-2xl font-bold tabular-nums">{count ?? '…'}</span></div>
+      {sub && <div className="mt-1 text-xs text-slate-500">{sub}</div>}
+      {description && <p className="mt-2 flex-1 text-xs leading-relaxed text-slate-500">{description}</p>}
+      <div className={`mt-3 flex items-center gap-1.5 border-t pt-2.5 text-[13px] font-medium ${active ? 'border-slate-300 text-ink' : 'border-slate-100 text-sap'}`}>
+        {active
+          ? (<><Check className="h-4 w-4" aria-hidden="true" />Showing only these · click to clear</>)
+          : none
+            ? <span className="text-slate-400">{disabledHint}</span>
+            : (<>Show only these<ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" aria-hidden="true" /></>)}
+      </div>
+    </button>
+  );
+}
+
+/** Shows which filter is on, with a one-click way to remove it. */
+export function ActiveFilter({ label, onClear }) {
+  return (
+    <span className="inline-flex items-center gap-1.5 rounded-full border border-ink bg-ink px-3 py-1 text-xs font-medium text-white">
+      {label}
+      <button type="button" onClick={onClear} className="-mr-1 rounded-full p-0.5 hover:bg-white/20" aria-label={`Clear filter: ${label}`}>
+        <X className="h-3.5 w-3.5" />
+      </button>
+    </span>
+  );
+}
+
+export { Download, RotateCw };

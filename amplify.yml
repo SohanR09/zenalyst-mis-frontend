@@ -1,0 +1,22 @@
+# AWS Amplify build settings for the Mini MIS dashboard (Vite + React).
+# Set VITE_API_URL in Amplify -> App settings -> Environment variables, e.g.
+#   VITE_API_URL = https://3-106-171-7.sslip.io/api
+version: 1
+frontend:
+  phases:
+    preBuild:
+      commands:
+        - nvm use 20 || true
+        - node -v
+        - npm ci --no-audit --no-fund
+    build:
+      commands:
+        - echo "Building against API $VITE_API_URL"
+        - npm run build
+  artifacts:
+    baseDirectory: dist
+    files:
+      - '**/*'
+  cache:
+    paths:
+      - node_modules/**/*

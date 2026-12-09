@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Download, FileJson, FileSpreadsheet, RotateCw } from 'lucide-react';
+import { ArrowRight, Download, RotateCw } from 'lucide-react';
 import { api, exportUrl } from '../lib/api.js';
 import { useApi } from '../lib/useApi.js';
 import { useAppState } from '../lib/state.jsx';
 import { dateLabel, dateTimeLabel, inr, int, monthEnd, monthLabel } from '../lib/format.js';
-import { Badge, Card, DataTable, Empty, ErrorState, LoadingBlock, PageHeader, RecordLink, Segmented, typeLabel } from '../components/ui.jsx';
+import { Badge, Card, DataTable, DownloadButton, Empty, ErrorState, LoadingBlock, PageHeader, RecordLink, Segmented, typeLabel } from '../components/ui.jsx';
 import { KpiCard, LinkMix, TopVendors, TrendChart } from '../components/charts.jsx';
 
 const EXC_TYPES = ['', 'unmatched', 'duplicate', 'amount_mismatch', 'needs_review'];
@@ -40,15 +40,20 @@ export default function Dashboard() {
       <PageHeader
         title={`MIS · ${monthLabel(d.month)}`}
         subtitle={`Figures for ${dateLabel(`${d.month}-01`)} to ${dateLabel(monthEnd(d.month))}, from reconciliation run #${d.run_id}${run.data?.finished_at ? ` (${dateTimeLabel(run.data.finished_at)})` : ''}. They are the same numbers as output/mis_summary.json.`}
-        actions={(
-          <>
-            <a className="btn" href={exportUrl('matches.csv', { month: d.month })} download><FileSpreadsheet className="h-4 w-4" />matches.csv</a>
-            <a className="btn" href={exportUrl('exceptions.csv', { month: d.month })} download><FileSpreadsheet className="h-4 w-4" />exceptions.csv</a>
-            <a className="btn" href={exportUrl('mis_summary.json')} download><FileJson className="h-4 w-4" />mis_summary.json</a>
-            <button type="button" className="btn px-2" onClick={q.reload} aria-label="Refresh"><RotateCw className="h-4 w-4" /></button>
-          </>
-        )}
+        actions={<button type="button" className="btn" onClick={q.reload} title="Reload the figures from the API"><RotateCw className="h-4 w-4" />Refresh</button>}
       />
+
+      <section aria-labelledby="dl-title" className="card mb-4 p-4">
+        <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+          <h2 id="dl-title" className="flex items-center gap-2 text-base font-semibold"><Download className="h-4 w-4 text-brand-dark" aria-hidden="true" />Download the output files for {monthLabel(d.month)}</h2>
+          <p className="text-xs text-slate-500">Click a file to save it. They are rebuilt from the database, so they match this dashboard exactly.</p>
+        </div>
+        <div className="grid gap-2 sm:grid-cols-3">
+          <DownloadButton file="matches.csv" href={exportUrl('matches.csv', { month: d.month })} caption={`Every link for ${monthLabel(d.month, 'short')} (SAP→Tally→bank)`} />
+          <DownloadButton file="exceptions.csv" href={exportUrl('exceptions.csv', { month: d.month })} caption={`${d.exceptions.total} records to check in ${monthLabel(d.month, 'short')}`} />
+          <DownloadButton file="mis_summary.json" href={exportUrl('mis_summary.json')} caption={`MIS figures for all ${months.length} months`} />
+        </div>
+      </section>
 
       <section aria-label="MIS figures" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <KpiCard label="Revenue" value={m.revenue} prev={p('revenue')} hint="Net amount (before GST) of SAP sales invoices posted in the month" sub="Net of GST, sales posted" />
@@ -59,10 +64,10 @@ export default function Dashboard() {
         <KpiCard label="Payables outstanding" value={m.payables_outstanding} prev={p('payables_outstanding')} goodWhenUp={false} hint="Gross amount of purchase invoices not fully paid by month end" sub="Gross, not fully paid" />
         <KpiCard label="Unreconciled bank lines" value={m.unreconciled_count} prev={p('unreconciled_count')} goodWhenUp={false} format={int}
           hint="Bank lines with no link to the books by month end" sub={`Amount ${inr(m.unreconciled_amount)}`}
-          accent={<Link className="text-xs text-sap hover:underline" to={`/bank?month=${d.month}&status=unreconciled`}>View</Link>} />
+          accent={<Link className="inline-flex items-center gap-0.5 text-xs font-medium text-sap hover:underline" to={`/bank?month=${d.month}&status=unreconciled`}>View lines<ArrowRight className="h-3.5 w-3.5" /></Link>} />
         <KpiCard label="Exceptions this month" value={d.exceptions.total} format={int} hint="Records flagged for the accounts team"
           sub={Object.entries(counts).map(([k, v]) => `${v} ${typeLabel(k)}`).join(' · ') || 'none'}
-          accent={<Link className="text-xs text-sap hover:underline" to={`/exceptions?month=${d.month}`}>View</Link>} />
+          accent={<Link className="inline-flex items-center gap-0.5 text-xs font-medium text-sap hover:underline" to={`/exceptions?month=${d.month}`}>View list<ArrowRight className="h-3.5 w-3.5" /></Link>} />
       </section>
 
       <div className="mt-4 grid gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
@@ -108,7 +113,6 @@ export default function Dashboard() {
           )}
         </Card>
       </div>
-      <p className="mt-4 flex items-center gap-1.5 text-xs text-slate-500"><Download className="h-3.5 w-3.5" />The download buttons rebuild the scored files from the database, so they match the dashboard exactly.</p>
     </div>
   );
 }

@@ -39,7 +39,7 @@ Production build: `npm run build` then `npm run preview` (http://localhost:4173,
 | **Runs & data quality** | Re-run import + reconciliation with one button, run history, links per engine pass, import counts (proves no duplicates), data issues, party master with Tally spellings and TDS rates |
 | **Trace panel** | Click any ID anywhere, or type one in the top search (`RCT-0417`, `9000045129`, `T26070400053`), to see invoice → voucher → bank line with the reason for every link, the settlement and the original CSV row. `Esc` closes it |
 
-Filters live in the URL, so any view can be bookmarked or shared and survives a refresh. Every list has loading, error (with "Try again") and empty states. On a phone, tables turn into labelled cards.
+Routes are real URLs (`/exceptions?month=2026-08`). `vercel.json` (Vercel) and `public/_redirects` (Netlify / Cloudflare Pages) serve `index.html` for every path, so a refresh keeps the page. Filters live in the URL, so any view can be bookmarked or shared. Every list has loading, error (with "Try again") and empty states. On a phone, tables turn into labelled cards.
 
 ## Screen recording (up to 5 minutes)
 

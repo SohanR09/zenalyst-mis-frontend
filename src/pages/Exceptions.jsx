@@ -3,7 +3,7 @@ import { api, exportUrl } from '../lib/api.js';
 import { useApi, useDebounced } from '../lib/useApi.js';
 import { useAppState, useQueryParam } from '../lib/state.jsx';
 import { dateLabel, monthLabel } from '../lib/format.js';
-import { Badge, Card, DataTable, Empty, PageHeader, Pagination, RecordLink, Segmented, Select, typeLabel } from '../components/ui.jsx';
+import { ActiveFilter, Badge, Card, DataTable, DownloadButton, Empty, FilterCard, Hint, PageHeader, Pagination, RecordLink, Segmented, Select, typeLabel } from '../components/ui.jsx';
 
 const TYPES = ['unmatched', 'duplicate', 'amount_mismatch', 'needs_review'];
 const HELP = {
@@ -32,19 +32,23 @@ export default function Exceptions() {
     <div>
       <PageHeader title="Exceptions"
         subtitle="Every record that is not cleanly linked, with a note the accounts team can act on. Each record has at most one exception, the most specific one. Unpaid invoices are not exceptions."
-        actions={<a className="btn" href={exportUrl('exceptions.csv', { month: m })} download>Download CSV</a>} />
+        actions={<DownloadButton compact file="exceptions.csv" href={exportUrl('exceptions.csv', { month: m })} />} />
 
-      <div className="mb-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <Hint>Click a card to list only that type of exception. Click it again (or clear the filter) to see all of them.</Hint>
+      <div className="mb-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {TYPES.map((t) => (
-          <button key={t} type="button" onClick={() => setType(type === t ? '' : t)} aria-pressed={type === t}
-            className={`card p-4 text-left hover:border-slate-300 ${type === t ? 'ring-2 ring-ink' : ''}`}>
-            <div className="flex items-center justify-between"><Badge type={t} /><span className="font-display text-2xl font-bold tabular-nums">{byType[t] ?? 0}</span></div>
-            <p className="mt-2 text-xs leading-relaxed text-slate-500">{HELP[t]}</p>
-          </button>
+          <FilterCard key={t} active={type === t} onClick={() => setType(type === t ? '' : t)}
+            badge={<Badge type={t} />} count={summary.data ? (byType[t] ?? 0) : null} description={HELP[t]} />
         ))}
       </div>
 
-      <Card bodyClass="p-0" title={m ? `${monthLabel(m)}: ${q.data?.total ?? '…'} exceptions` : `All months: ${q.data?.total ?? '…'} exceptions`}
+      <Card bodyClass="p-0"
+        title={(
+          <span className="flex flex-wrap items-center gap-2">
+            <span>{m ? monthLabel(m) : 'All months'}: {q.data?.total ?? '…'} {type ? typeLabel(type) : ''} exception{q.data?.total === 1 ? '' : 's'}</span>
+            {type && <ActiveFilter label={`Type: ${typeLabel(type)}`} onClear={() => setType('')} />}
+          </span>
+        )}
         actions={(
           <div className="flex flex-wrap items-end gap-2">
             <Segmented label="Period" value={scope} onChange={setScope} options={[{ value: 'month', label: 'Selected month' }, { value: 'all', label: 'All months' }]} />
@@ -54,7 +58,7 @@ export default function Exceptions() {
         )}>
         <DataTable rows={q.data?.items} loading={q.loading} error={q.error} onRetry={q.reload}
           rowKey={(r) => `${r.source}:${r.record_id}`}
-          empty={<Empty title="No exceptions match" hint="Try another type or the whole period." />}
+          empty={<Empty title={type ? `No ${typeLabel(type)} exceptions here` : 'No exceptions match'} hint={type ? 'Clear the filter, or switch to All months.' : 'Try another source or the whole period.'} />}
           columns={[
             { key: 't', header: 'Type', render: (r) => <Badge type={r.exception_type} /> },
             { key: 'r', header: 'Record', render: (r) => <RecordLink source={r.source} id={r.record_id} /> },

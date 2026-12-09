@@ -3,7 +3,7 @@ import { api, exportUrl } from '../lib/api.js';
 import { useApi, useDebounced } from '../lib/useApi.js';
 import { useAppState, useQueryParam } from '../lib/state.jsx';
 import { amount, monthLabel } from '../lib/format.js';
-import { Badge, Card, DataTable, Empty, PageHeader, Pagination, RecordLink, Segmented, Select } from '../components/ui.jsx';
+import { ActiveFilter, Badge, Card, DataTable, DownloadButton, Empty, FilterCard, Hint, PageHeader, Pagination, RecordLink, Segmented, Select } from '../components/ui.jsx';
 
 const RULES = [
   ['', 'All rules'],
@@ -35,20 +35,27 @@ export default function Matches() {
     <div>
       <PageHeader title="Reconciliation links"
         subtitle="Every link between two records, the rule that made it and why. Links of one payment share a match ID. SAP→Tally links belong to the voucher's month; Tally→bank links to the month of either side."
-        actions={<a className="btn" href={exportUrl('matches.csv', { month: m })} download>Download CSV</a>} />
+        actions={<DownloadButton compact file="matches.csv" href={exportUrl('matches.csv', { month: m })} />} />
 
-      <div className="mb-4 grid gap-3 sm:grid-cols-3">
-        {[['', 'All links'], ['sap-tally', 'SAP → Tally'], ['tally-bank', 'Tally → Bank']].map(([p, label]) => (
-          <button key={p || 'all'} type="button" onClick={() => setPair(p)} aria-pressed={pair === p}
-            className={`card p-4 text-left hover:border-slate-300 ${pair === p ? 'ring-2 ring-ink' : ''}`}>
-            <div className="text-sm text-slate-600">{label}</div>
-            <div className="font-display text-2xl font-bold tabular-nums">{summary.data ? total(p) : '…'}</div>
-            <div className="mt-1 text-xs text-slate-500">{summary.data ? `${total(p, 'exact')} exact · ${total(p, 'fuzzy')} fuzzy · ${total(p, 'review')} review` : ''}</div>
-          </button>
+      <Hint>Click a card to list only the links between those two systems. Click it again to see all links.</Hint>
+      <div className="mb-5 grid gap-3 sm:grid-cols-2">
+        {[['sap-tally', 'SAP → Tally', 'Which voucher paid which invoice (after TDS, part payments, several invoices at once).'],
+          ['tally-bank', 'Tally → Bank', 'Which bank line each voucher became (same amount and party, split credits, bank charges).']].map(([p, label, desc]) => (
+          <FilterCard key={p} active={pair === p} onClick={() => setPair(pair === p ? '' : p)}
+            badge={<span className="text-sm font-semibold">{label}</span>}
+            count={summary.data ? total(p) : null}
+            sub={summary.data ? `${total(p, 'exact')} exact · ${total(p, 'fuzzy')} fuzzy · ${total(p, 'review')} review` : ''}
+            description={desc} />
         ))}
       </div>
 
-      <Card bodyClass="p-0" title={`${m ? monthLabel(m) : 'All months'}: ${q.data?.total ?? '…'} links`}
+      <Card bodyClass="p-0"
+        title={(
+          <span className="flex flex-wrap items-center gap-2">
+            <span>{m ? monthLabel(m) : 'All months'}: {q.data?.total ?? '…'} links</span>
+            {pair && <ActiveFilter label={pair === 'sap-tally' ? 'SAP → Tally only' : 'Tally → Bank only'} onClear={() => setPair('')} />}
+          </span>
+        )}
         actions={(
           <div className="flex flex-wrap items-end gap-2">
             <Segmented label="Period" value={scope} onChange={setScope} options={[{ value: 'month', label: 'Selected month' }, { value: 'all', label: 'All months' }]} />
