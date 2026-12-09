@@ -17,12 +17,12 @@ export function qs(params) {
   return s ? `?${s}` : '';
 }
 
-export async function request(path, { params, method = 'GET', body } = {}) {
+export async function request(path, { params, method = 'GET', body, headers } = {}) {
   let res;
   try {
     res = await fetch(`${BASE}${path}${qs(params)}`, {
       method,
-      headers: body ? { 'Content-Type': 'application/json' } : undefined,
+      headers: { ...(body ? { 'Content-Type': 'application/json' } : {}), ...(headers ?? {}) },
       body: body ? JSON.stringify(body) : undefined,
     });
   } catch {
@@ -60,5 +60,6 @@ export const api = {
   dataQuality: () => request('/data-quality'),
   runs: () => request('/runs'),
   latestRun: () => request('/runs/latest'),
-  startRun: (body) => request('/runs', { method: 'POST', body }),
+  runAuth: () => request('/runs/auth'),
+  startRun: (body, apiKey) => request('/runs', { method: 'POST', body, headers: apiKey ? { 'x-api-key': apiKey } : undefined }),
 };

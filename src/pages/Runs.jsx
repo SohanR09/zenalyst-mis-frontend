@@ -6,12 +6,20 @@ import { useAppState } from '../lib/state.jsx';
 import { dateTimeLabel, int, monthLabel } from '../lib/format.js';
 import { Badge, Card, DataTable, Empty, ErrorState, PageHeader, Spinner, typeLabel } from '../components/ui.jsx';
 
+const KEY_STORE = 'mis-run-key';
+const readKey = () => { try { return sessionStorage.getItem(KEY_STORE) ?? ''; } catch { return ''; } };
+const saveKey = (k) => { try { sessionStorage.setItem(KEY_STORE, k); } catch { /* storage unavailable */ } };
+
 function RerunCard({ onDone }) {
   const [state, setState] = useState({ busy: false, result: null, error: null });
+  const auth = useApi(() => api.runAuth().catch(() => ({ key_required: false })), []);
+  const [key, setKey] = useState(readKey);
+  const needsKey = auth.data?.key_required;
   const start = async () => {
     setState({ busy: true, result: null, error: null });
     try {
-      const result = await api.startRun({ input_dir: 'data', mode: 'replace' });
+      const result = await api.startRun({ input_dir: 'data', mode: 'replace' }, key || undefined);
+      if (key) saveKey(key);
       setState({ busy: false, result, error: null });
       onDone();
     } catch (error) {
@@ -21,13 +29,20 @@ function RerunCard({ onDone }) {
   const r = state.result;
   return (
     <Card title="Re-run import and reconciliation" subtitle="Reloads the CSVs in the backend's data/ folder, matches everything again and saves a new run. Unchanged rows are skipped, so nothing is duplicated.">
-      <div className="flex flex-wrap items-center gap-3">
-        <button type="button" className="btn btn-primary" onClick={start} disabled={state.busy}>
+      <form className="flex flex-wrap items-end gap-3" onSubmit={(e) => { e.preventDefault(); start(); }}>
+        {needsKey && (
+          <div className="w-64">
+            <label className="label" htmlFor="run-key">API key (RUN_API_KEY on the server)</label>
+            <input id="run-key" type="password" autoComplete="off" className="input" value={key} onChange={(e) => setKey(e.target.value)} placeholder="Paste the key" />
+          </div>
+        )}
+        <button type="submit" className="btn btn-primary" disabled={state.busy || (needsKey && !key)}>
           {state.busy ? <Spinner className="text-white" /> : <Play className="h-4 w-4" />}
           {state.busy ? 'Running… (about 10 s on Neon)' : 'Run now'}
         </button>
         {r && <span className="inline-flex items-center gap-1.5 text-sm text-brand-dark"><CheckCircle2 className="h-4 w-4" />Run #{r.run_id}: {int(r.links)} links, {int(r.exceptions)} exceptions, {(r.took_ms / 1000).toFixed(1)} s</span>}
-      </div>
+      </form>
+      {needsKey && <p className="mt-2 text-xs text-slate-500">Starting a run changes data, so the server asks for a key. It is kept only for this browser tab.</p>}
       {state.error && <div className="mt-3"><ErrorState error={state.error} /></div>}
       {r?.log?.length > 0 && <pre className="mt-3 overflow-x-auto rounded-lg bg-slate-50 p-3 font-mono text-xs leading-relaxed text-slate-700">{r.log.join('\n')}</pre>}
     </Card>
