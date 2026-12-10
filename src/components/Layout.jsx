@@ -1,10 +1,12 @@
-import { useEffect, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
-import { AlertTriangle, BookOpen, Database, FileText, Landmark, LayoutDashboard, Link2, Menu, PanelLeftClose, PanelLeftOpen, Scale, Search, WandSparkles, X } from 'lucide-react';
+import { AlertTriangle, BookOpen, Database, FileText, Landmark, LayoutDashboard, Link2, Menu, PanelLeftClose, NotebookText, PanelLeftOpen, Scale, Search, WandSparkles, X } from 'lucide-react';
 import { api } from '../lib/api.js';
 import { guessSource, useAppState } from '../lib/state.jsx';
 import { monthLabel } from '../lib/format.js';
 import TraceDrawer from './TraceDrawer.jsx';
+import { LoadingBlock } from './ui.jsx';
+import { prefetch } from '../routes.js';
 
 const NAV = [
   { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
@@ -16,6 +18,7 @@ const NAV = [
   { to: '/bank-reconciliation', label: 'Bank reconciliation', icon: Scale },
   { to: '/rules', label: 'Rule engine', icon: WandSparkles },
   { to: '/runs', label: 'Runs & data quality', icon: Database },
+  { to: '/docs', label: 'Docs', icon: NotebookText },
 ];
 
 const COLLAPSE_KEY = 'mis.sidebarCollapsed';
@@ -100,7 +103,7 @@ export default function Layout() {
   const renderNav = (mini = false) => (
     <nav aria-label="Main" className="flex flex-col gap-0.5">
       {NAV.map(({ to, label, icon: Icon, end }) => (
-        <NavLink key={to} to={{ pathname: to, search }} end={end}
+        <NavLink key={to} to={{ pathname: to, search }} end={end} onMouseEnter={() => prefetch(to)} onFocus={() => prefetch(to)}
           className={({ isActive }) => `group relative flex items-center rounded-lg py-2 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-brand ${mini ? 'justify-center px-0' : 'gap-2.5 px-3'} ${isActive ? 'bg-ink text-white' : 'text-slate-600 hover:bg-slate-100 hover:text-ink'}`}>
           <Icon className={`flex-none ${mini ? 'h-5 w-5' : 'h-4 w-4'}`} aria-hidden="true" />
           {mini ? <><span className="sr-only">{label}</span><SideTip>{label}</SideTip></> : label}
@@ -166,7 +169,9 @@ export default function Layout() {
               <button type="button" className="btn" onClick={reloadMonths}>Try again</button>
             </div>
           )}
-          <Outlet />
+          <Suspense fallback={<LoadingBlock className="h-80" label="Loading the page…" />}>
+            <Outlet />
+          </Suspense>
         </main>
       </div>
       <TraceDrawer />

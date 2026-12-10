@@ -9,7 +9,9 @@ export default defineConfig(({ mode }) => {
   const proxy = { '/api': { target, changeOrigin: true } };
   return {
     plugins: [react()],
-    build: { rollupOptions: { output: { manualChunks: { charts: ['recharts'], vendor: ['react', 'react-dom', 'react-router-dom'] } } } },
+    build: {
+    // The large chunks are the diagram library's, loaded only on the Docs page when a diagram is shown.
+    chunkSizeWarningLimit: 800, rollupOptions: { output: { manualChunks: { charts: ['recharts'], vendor: ['react', 'react-dom', 'react-router-dom'] } } } },
     server: { port: 5173, proxy },
     preview: { port: 4173, proxy },
   };

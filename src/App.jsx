@@ -1,17 +1,21 @@
 import { Route, Routes } from 'react-router-dom';
 import Layout from './components/Layout.jsx';
 import { AppStateProvider } from './lib/state.jsx';
-import Dashboard from './pages/Dashboard.jsx';
-import Exceptions from './pages/Exceptions.jsx';
-import Matches from './pages/Matches.jsx';
-import Invoices from './pages/Invoices.jsx';
-import Vouchers from './pages/Vouchers.jsx';
-import Bank from './pages/Bank.jsx';
-import BankReconciliation from './pages/BankReconciliation.jsx';
-import Rules from './pages/Rules.jsx';
-import Runs from './pages/Runs.jsx';
-import Trace from './pages/Trace.jsx';
-import NotFound from './pages/NotFound.jsx';
+import { pages } from './routes.js';
+
+// Lazy page components (see routes.js): each loads the first time its route is opened.
+const Dashboard = pages['/'];
+const Exceptions = pages['/exceptions'];
+const Matches = pages['/matches'];
+const Invoices = pages['/invoices'];
+const Vouchers = pages['/vouchers'];
+const Bank = pages['/bank'];
+const BankReconciliation = pages['/bank-reconciliation'];
+const Rules = pages['/rules'];
+const Runs = pages['/runs'];
+const Docs = pages['/docs'];
+const Trace = pages.trace;
+const NotFound = pages.notFound;
 
 export default function App() {
   return (
@@ -27,6 +31,8 @@ export default function App() {
           <Route path="bank-reconciliation" element={<BankReconciliation />} />
           <Route path="rules" element={<Rules />} />
           <Route path="runs" element={<Runs />} />
+          <Route path="docs" element={<Docs />} />
+          <Route path="docs/:slug" element={<Docs />} />
           <Route path="trace/:source/:id" element={<Trace />} />
           <Route path="*" element={<NotFound />} />
         </Route>
