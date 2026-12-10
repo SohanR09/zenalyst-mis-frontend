@@ -114,7 +114,7 @@ export default function Rules() {
       <div>
         {header}
         <Empty title="No rules applied yet"
-          hint={<>Start a run with rules from <Link className="text-sap hover:underline" to="/runs">Runs &amp; data quality</Link>, or run <code className="font-mono">run --input data --output output --rules rules/rules_sample.md</code> in the backend.</>} />
+          hint={<>Start a run with rules from <Link className="text-sap hover:underline" to="/runs">Runs &amp; data quality</Link>, or run <code className="font-mono">run --input data --output output --rules data/bonus/rules_sample.md</code> in the backend.</>} />
       </div>
     );
   }

@@ -15,14 +15,19 @@ function RerunCard({ onDone }) {
   const [state, setState] = useState({ busy: false, result: null, error: null });
   const auth = useApi(() => api.runAuth().catch(() => ({ key_required: false })), []);
   const [key, setKey] = useState(readKey);
-  const [rules, setRules] = useState('');
+  const [rules, setRules] = useState('zenalyst');
   const needsKey = auth.data?.key_required;
   const start = async () => {
     setState({ busy: true, result: null, error: null });
     try {
       const body = { input_dir: 'data', mode: 'replace' };
-      if (rules === 'llm') body.rules = 'rules/rules_sample.md';
-      if (rules === 'compiled') body.compiled_rules = 'rules/rules_sample.compiled.json';
+      // Rules files live in the backend: Zenalyst's sample in data/bonus/, ours in rules/.
+      const RULES = {
+        zenalyst: { rules: 'data/bonus/rules_sample.md' },
+        'zenalyst-compiled': { compiled_rules: 'data/bonus/rules_sample.compiled.json' },
+        ours: { rules: 'rules/rules_sample.md' },
+      };
+      Object.assign(body, RULES[rules] ?? {});
       const result = await api.startRun(body, key || undefined);
       if (key) saveKey(key);
       setState({ busy: false, result, error: null });
@@ -41,17 +46,22 @@ function RerunCard({ onDone }) {
             <input id="run-key" type="password" autoComplete="off" className="input" value={key} onChange={(e) => setKey(e.target.value)} placeholder="Paste the key" />
           </div>
         )}
-        <div className="w-72">
+        <div className="w-80">
           <label className="label" htmlFor="run-rules">Rule engine (bonus)</label>
           <select id="run-rules" className="input" value={rules} onChange={(e) => setRules(e.target.value)}>
+            <optgroup label="Zenalyst's sample rules (data/bonus)">
+              <option value="zenalyst">rules_sample.md (LLM compiles once, then cached)</option>
+              <option value="zenalyst-compiled">rules_sample.compiled.json (no LLM call)</option>
+            </optgroup>
+            <optgroup label="Our own test rules (rules/)">
+              <option value="ours">rules_sample.md (a different rule set)</option>
+            </optgroup>
             <option value="">Don't apply rules</option>
-            <option value="llm">rules_sample.md (LLM compiles it once, then cached)</option>
-            <option value="compiled">rules_sample.compiled.json (no LLM call)</option>
           </select>
         </div>
         <button type="submit" className="btn btn-primary" disabled={state.busy || (needsKey && !key)}>
           {state.busy ? <Spinner className="text-white" /> : <Play className="h-4 w-4" />}
-          {state.busy ? (rules === 'llm' ? 'Running… (up to 2 min if the rules are new)' : 'Running… (about 10 s on Neon)') : 'Run now'}
+          {state.busy ? (rules === 'zenalyst' || rules === 'ours' ? 'Running… (up to 2 min if the rules are new)' : 'Running… (about 10 s on Neon)') : 'Run now'}
         </button>
         {r && <span className="inline-flex items-center gap-1.5 text-sm text-brand-dark"><CheckCircle2 className="h-4 w-4" />Run #{r.run_id}: {int(r.links)} links, {int(r.exceptions)} exceptions, {(r.took_ms / 1000).toFixed(1)} s</span>}
       </form>
