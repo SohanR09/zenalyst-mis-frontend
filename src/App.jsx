@@ -7,6 +7,7 @@ import Matches from './pages/Matches.jsx';
 import Invoices from './pages/Invoices.jsx';
 import Vouchers from './pages/Vouchers.jsx';
 import Bank from './pages/Bank.jsx';
+import BankReconciliation from './pages/BankReconciliation.jsx';
 import Runs from './pages/Runs.jsx';
 import Trace from './pages/Trace.jsx';
 import NotFound from './pages/NotFound.jsx';
@@ -22,6 +23,7 @@ export default function App() {
           <Route path="invoices" element={<Invoices />} />
           <Route path="vouchers" element={<Vouchers />} />
           <Route path="bank" element={<Bank />} />
+          <Route path="bank-reconciliation" element={<BankReconciliation />} />
           <Route path="runs" element={<Runs />} />
           <Route path="trace/:source/:id" element={<Trace />} />
           <Route path="*" element={<NotFound />} />

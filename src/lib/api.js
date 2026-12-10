@@ -58,6 +58,7 @@ export const api = {
   record: (source, id) => request(`/records/${source}/${encodeURIComponent(id)}`),
   parties: (params) => request('/parties', { params }),
   dataQuality: () => request('/data-quality'),
+  brs: (month) => request('/brs', { params: { month } }),
   runs: () => request('/runs'),
   latestRun: () => request('/runs/latest'),
   runAuth: () => request('/runs/auth'),

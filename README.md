@@ -30,12 +30,13 @@ Production build: `npm run build` then `npm run preview` (http://localhost:4173,
 
 | Page | What you can do |
 | --- | --- |
-| **Dashboard** | MIS cards, 3-month trend, top 5 vendors, link mix (exact / fuzzy / review), exceptions with type filter, file downloads |
+| **Dashboard** | MIS cards, 3-month trend, top 5 vendors, link mix (exact / fuzzy / review), exceptions with type filter, file downloads (including bank_reconciliation.csv) |
 | **Exceptions** | Counts per type with a plain explanation, filter by type, source, month or all months, search, paging, CSV download |
 | **Reconciliation** | Every link with its rule, reason, confidence and cash applied; filter by pair, type, rule; search |
 | **Invoices (SAP)** | Status at month end (open / part paid / settled), cash due after TDS, cash applied, settled date |
 | **Vouchers (Tally)** | The bank book with its SAP and bank link counts and any exception |
 | **Bank lines** | Statement with reconciled / unreconciled status and category |
+| **Bank reconciliation** (bonus) | Book balance → reconciling items (in books not yet in bank, in bank not yet in books, amount differences) → bank balance, with the check line; groups expand, IDs open the trace panel, CSV / JSON download. A summary strip on the dashboard links to it |
 | **Runs & data quality** | Re-run import + reconciliation with one button, run history, links per engine pass, import counts (proves no duplicates), data issues, party master with Tally spellings and TDS rates |
 | **Trace panel** | Click any ID anywhere, or type one in the top search (`RCT-0417`, `9000045129`, `T26070400053`), to see invoice → voucher → bank line with the reason for every link, the settlement and the original CSV row. `Esc` closes it |
 
