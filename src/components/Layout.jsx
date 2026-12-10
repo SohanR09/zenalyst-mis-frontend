@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
-import { AlertTriangle, BookOpen, Database, FileText, Landmark, LayoutDashboard, Link2, Menu, PanelLeftClose, PanelLeftOpen, Scale, Search, X } from 'lucide-react';
+import { AlertTriangle, BookOpen, Database, FileText, Landmark, LayoutDashboard, Link2, Menu, PanelLeftClose, PanelLeftOpen, Scale, Search, WandSparkles, X } from 'lucide-react';
 import { api } from '../lib/api.js';
 import { guessSource, useAppState } from '../lib/state.jsx';
 import { monthLabel } from '../lib/format.js';
@@ -14,6 +14,7 @@ const NAV = [
   { to: '/vouchers', label: 'Vouchers (Tally)', icon: BookOpen },
   { to: '/bank', label: 'Bank lines', icon: Landmark },
   { to: '/bank-reconciliation', label: 'Bank reconciliation', icon: Scale },
+  { to: '/rules', label: 'Rule engine', icon: WandSparkles },
   { to: '/runs', label: 'Runs & data quality', icon: Database },
 ];
 

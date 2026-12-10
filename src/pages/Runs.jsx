@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { CheckCircle2, Play } from 'lucide-react';
 import { api } from '../lib/api.js';
 import { useApi } from '../lib/useApi.js';
@@ -14,11 +15,15 @@ function RerunCard({ onDone }) {
   const [state, setState] = useState({ busy: false, result: null, error: null });
   const auth = useApi(() => api.runAuth().catch(() => ({ key_required: false })), []);
   const [key, setKey] = useState(readKey);
+  const [rules, setRules] = useState('');
   const needsKey = auth.data?.key_required;
   const start = async () => {
     setState({ busy: true, result: null, error: null });
     try {
-      const result = await api.startRun({ input_dir: 'data', mode: 'replace' }, key || undefined);
+      const body = { input_dir: 'data', mode: 'replace' };
+      if (rules === 'llm') body.rules = 'rules/rules_sample.md';
+      if (rules === 'compiled') body.compiled_rules = 'rules/rules_sample.compiled.json';
+      const result = await api.startRun(body, key || undefined);
       if (key) saveKey(key);
       setState({ busy: false, result, error: null });
       onDone();
@@ -36,12 +41,32 @@ function RerunCard({ onDone }) {
             <input id="run-key" type="password" autoComplete="off" className="input" value={key} onChange={(e) => setKey(e.target.value)} placeholder="Paste the key" />
           </div>
         )}
+        <div className="w-72">
+          <label className="label" htmlFor="run-rules">Rule engine (bonus)</label>
+          <select id="run-rules" className="input" value={rules} onChange={(e) => setRules(e.target.value)}>
+            <option value="">Don't apply rules</option>
+            <option value="llm">rules_sample.md (LLM compiles it once, then cached)</option>
+            <option value="compiled">rules_sample.compiled.json (no LLM call)</option>
+          </select>
+        </div>
         <button type="submit" className="btn btn-primary" disabled={state.busy || (needsKey && !key)}>
           {state.busy ? <Spinner className="text-white" /> : <Play className="h-4 w-4" />}
-          {state.busy ? 'Running… (about 10 s on Neon)' : 'Run now'}
+          {state.busy ? (rules === 'llm' ? 'Running… (up to 2 min if the rules are new)' : 'Running… (about 10 s on Neon)') : 'Run now'}
         </button>
         {r && <span className="inline-flex items-center gap-1.5 text-sm text-brand-dark"><CheckCircle2 className="h-4 w-4" />Run #{r.run_id}: {int(r.links)} links, {int(r.exceptions)} exceptions, {(r.took_ms / 1000).toFixed(1)} s</span>}
       </form>
+      {r?.rule_engine && (
+        r.rule_engine.error
+          ? <p className="mt-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">Rule engine: {r.rule_engine.error} The reconciliation and the scored files were still saved.</p>
+          : (
+            <p className="mt-3 flex flex-wrap items-center gap-x-2 text-sm text-brand-dark">
+              <CheckCircle2 className="h-4 w-4" />
+              Rules: {int(r.rule_engine.records)} standard records ({r.rule_engine.source}), {int(r.rule_engine.issuesToCheck)} issue(s) to check
+              {r.rule_engine.db && ` · ${int(r.rule_engine.db.new)} new, ${int(r.rule_engine.db.changed)} changed, ${int(r.rule_engine.db.unchanged)} unchanged`}
+              <Link className="font-medium text-sap hover:underline" to="/rules">Open the rule engine →</Link>
+            </p>
+          )
+      )}
       {needsKey && <p className="mt-2 text-xs text-slate-500">Starting a run changes data, so the server asks for a key. It is kept only for this browser tab.</p>}
       {state.error && <div className="mt-3"><ErrorState error={state.error} /></div>}
       {r?.log?.length > 0 && <pre className="mt-3 overflow-x-auto rounded-lg bg-slate-50 p-3 font-mono text-xs leading-relaxed text-slate-700">{r.log.join('\n')}</pre>}
